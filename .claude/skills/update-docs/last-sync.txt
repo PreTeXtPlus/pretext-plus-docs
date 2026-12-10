@@ -1,9 +1,10 @@
-pretext-plus: a0f91a01 (origin/main, "Bring back a way to the project page; show save status; save before leaving the editor (#432)", 2026-09-28)
-verified: 2026-09-28
-converters (from pretext-plus package-lock.json):
-  @pretextbook/latex-pretext 0.3.1 (+ @pretextbook/unified-latex-to-pretext 0.0.13)
-  @pretextbook/remark-pretext 0.2.0
-  @pretextbook/latex-style-pretext 0.5.1
-  @pretextbook/markdown-style-pretext 0.1.4
-  @pretextbook/import 0.14.1
-  @pretextbook/pretext-html 0.16.0
+pretext-plus: 64ae0810 (origin/main, "Import a project's pictures as assets", 2026-12-09)
+verified: 2026-12-10
+converters (from pretext-plus package-lock.json; the editor resolves the web-editor workspace's own copies first):
+  @pretextbook/latex-pretext 0.4.1 in web-editor, 0.4.0 at the root (+ @pretextbook/unified-latex-to-pretext 0.0.14)
+  @pretextbook/remark-pretext 0.5.0
+  @pretextbook/latex-style-pretext 0.6.0
+  @pretextbook/markdown-style-pretext 0.3.0
+  @pretextbook/import 0.17.6
+  @pretextbook/pretext-html 0.21.5
+  @pretextbook/completions 0.6.2, @pretextbook/typing-shortcuts 0.5.0

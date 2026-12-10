@@ -10,7 +10,7 @@ This is what lets you edit one section at a time instead of scrolling through a 
 
 ## What a division is
 
-A division is any structural element of a PreTeXt document: the root (`article`, `book`, `slideshow`), and everything under it — `part`, `chapter`, `section`, `subsection`, `subsubsection`, `introduction`, `conclusion`, `worksheet`, `handout`, `exercises`, `references`, `glossary`, `solutions`, `reading-questions`, `paragraphs`, and the front and back matter of a book (`frontmatter`, `preface`, `acknowledgement`, `dedication`, `biography`, `contributors`, `colophon`, `backmatter`, `appendix`, `index`).
+A division is any structural element of a PreTeXt document: the root (`article`, `book`, `slideshow`), and everything under it — `part`, `chapter`, `section`, `subsection`, `subsubsection`, `introduction`, `conclusion`, `worksheet`, `handout`, `exercises`, `references`, `glossary`, `solutions`, `reading-questions`, `paragraphs`, and the [front and back matter](#front-and-back-matter) (`frontmatter`, `preface`, `acknowledgement`, `dedication`, `biography`, `contributors`, `colophon`, `backmatter`, `appendix`, `index`).
 
 Each division has:
 
@@ -18,9 +18,11 @@ Each division has:
 |---|---|
 | **Title** | Its display title |
 | **Type** | The PreTeXt element it becomes |
-| **Id** | Its `xml:id`, unique in the project — this is what includes point at |
-| **Format** | PreTeXt, LaTeX-style, or Markdown-style |
+| **ID** | Its `xml:id`, which is also its `label` — this is what placeholders point at |
+| **Source format** | PreTeXt, LaTeX-style, or Markdown-style |
 | **Source** | The text you edit |
+
+An ID may use letters, digits, `-`, and `_`, and starts with a letter or `_`. IDs are unique across the whole project: a division, an [image](/editor/assets/), a [snippet](/editor/snippets/), and an [exercise](/editor/exercises/) cannot share one.
 
 ## Include placeholders
 
@@ -32,11 +34,17 @@ A parent division points at a child by embedding a placeholder. The syntax depen
 | LaTeX-style | `\plus{section}{sec-limits}` |
 | Markdown-style | `::section{ref="sec-limits"}` |
 
-The `ref` is the child's **Id**. Type-specific aliases (`plus:chapter`, `plus:subsection`, ...) are all accepted and equivalent — the tag names the kind of thing being included, the `ref` does the work.
+The `ref` is the child's **ID**. The tag is the child's type, and the two are kept in step: change the division's type in its settings and its placeholder's tag follows; edit the tag (`plus:section` to `plus:worksheet`) and the division's type follows. The generic `plus:division` places a division without saying its type.
 
 At assembly time each placeholder is replaced by the child's content, converted to PreTeXt first if the child was written in LaTeX or Markdown. Because expansion happens on the *converted* output, a LaTeX division can include a Markdown child, which can include a PreTeXt child, and so on.
 
 A division that references itself, directly or transitively, is rendered as a comment rather than looping forever.
+
+`Ctrl`/`Cmd`+click a placeholder to open what it names. A placeholder whose `ref` names no division gets a warning; its quick fix (`Ctrl`/`Cmd`+`.`, or **Tools ▸ Quick Fix…**), **Create division "…"**, makes one.
+
+A placeholder inside a comment is left out of the document. A commented-out division stays in the [table of contents](#the-table-of-contents), marked **commented out**, so this is a way to set one aside without losing its place.
+
+The same placeholders place [images](/editor/assets/), [snippets](/editor/snippets/), and [exercises](/editor/exercises/).
 
 ### Placeholder attributes
 
@@ -50,42 +58,64 @@ Any other attribute on a placeholder is copied onto the division it brings in. T
 
 Because the attribute lives on the include rather than on the division, the same division can be included in different places with different attributes.
 
-## The Table of Contents
+### Placing the same item twice
 
-The **Table of Contents** panel of the project explorer shows the division tree rooted at your document element. Click a division to open it in the editor, and click a chevron to expand or collapse its children. The division you are editing is always revealed.
+An image, snippet, or exercise can be placed in several places. Each placement would repeat the IDs and labels inside it, which PreTeXt rejects, so every placement but one needs an `instance` name of its own:
 
-Each division has a **⋮** menu (the root division has just the first two actions):
+| Format | Placeholder |
+|---|---|
+| PreTeXt | `<plus:image ref="graph" instance="ch3"/>` |
+| LaTeX-style | `\plus[instance=ch3]{image}{graph}` |
+| Markdown-style | `::image{ref="graph" instance="ch3"}` |
+
+The instance name is added to every ID and label inside that placement — `graph` becomes `graph-ch3` — and cross-references within the placement follow. The editor warns about a second placement with no instance name; its quick fix, **Name this copy "…"**, adds one. Instance names use letters, digits, `-`, and `_`.
+
+## The table of contents
+
+The **Table of contents** panel of the project explorer shows the division tree rooted at your document element. Click a division to open it in the editor, and click a chevron to expand or collapse its children. At first only the root is expanded; the tree remembers what you open and close, and always reveals the division you are editing.
+
+### Adding a division
+
+Point at a division's row and click its **+** (**Add sub-division**). It is offered only where subdivisions are allowed, so not on a worksheet or an exercises division, for example.
+
+The editor pane shows a **New division** form, and a row in the tree marks where the division will go: at the end of its parent, ahead of any conclusion or back matter. Choose its **Title**, **Source format**, and **Type**, then click **Create**. Its **ID** is filled in from the title and type as you type — `sec-limits` for a section titled "Limits", `ws-practice` for a worksheet — until you edit it yourself. Nothing is created until you click **Create**; **Cancel** or `Esc` leaves the project as it was.
+
+### Front and back matter
+
+The root's **+** also offers **Front Matter** and **Back Matter**, once each per document (a slideshow takes front matter only). Both are written in PreTeXt and have no title, so the form asks only for the type and ID. Front matter is placed at the start of the document, back matter at the end.
+
+- New front matter starts with the `<bibinfo>` and `<titlepage>` that front matter needs and, outside a book, an `<abstract>`; write these in its own source. In a book, the front matter's **+** adds a **Preface**, **Acknowledgement**, **Dedication**, **Biography**, or **Colophon**. An article's front matter holds no divisions.
+- The back matter's **+** adds an **Appendix**, **Solutions**, **References**, **Glossary**, **Index**, or **Colophon**.
+
+An existing division cannot be turned into front or back matter, and front or back matter cannot be turned into anything else.
+
+### Division settings
+
+A division's title, type, and ID live in the **settings drawer** under the editor's title bar. Open it with the gear button at the right of the title bar, or by clicking the division's locked lines in the code editor (see [Protected regions](#protected-regions)); close it with **Hide** or `Esc`. Each field is saved when you press `Enter` or leave it; `Esc` puts back the saved value.
+
+- **Title** — shown in the division's locked lines: as a `<title>` element in PreTeXt, as the header macro's argument in LaTeX, as `title:` in Markdown frontmatter. An introduction, conclusion, preface, index, and the like may be left untitled.
+- **Type** — only types valid under the parent are offered: a book offers **Chapter** and **Part**, a chapter offers **Section** and the specialized divisions like **Worksheet** and **Exercises**. On the root this switches between **Article** and **Book**; existing children are untouched, so their types may need a follow-up edit. A slideshow root cannot change type.
+- **ID** — the `xml:id`, also used as the division's `label`. In LaTeX it is written as the `\label` after the header macro; in Markdown as `id:` in the frontmatter. Renaming updates every placeholder pointing at it.
+- **Embed code** — the division's placeholder, in the format you pick (it starts at the root's format), with a **Copy** button. Not on the root.
+
+Below the fields are the actions the division's place in the document allows. The root has none.
 
 | Action | Effect |
 |---|---|
-| **Edit properties** | Change the title, type, and id |
-| **Add new division** | Create a child and insert its placeholder — offered only where subdivisions are allowed, so not in a worksheet or an exercises division, for example |
-| **Remove from document** | Delete the placeholder; keeps the division |
-| **Delete from project** | Delete the division itself, and its placeholder |
+| **Duplicate…** | Copy the division under a title and ID you choose. The copy is placed right after the original. In PreTeXt, IDs inside the copy that the project already uses are renamed. Offered only for a division that places no divisions of its own, and not for front or back matter |
+| **Remove from document** | Delete the placeholder; keep the division |
+| **Delete from project** | Delete the division itself, and its placeholder, after you confirm. Divisions it placed are kept, as unused divisions |
+| **Place in document** | For an [unused division](#unused-divisions) that no other division places: add its placeholder at the end of the document |
 
-**Add new division** opens a draft row at the position the new division will take. Choose its title, format, and type, and **Save**. Its id is filled in from the title and type as you type — `sec-limits` for a section titled "Limits", `ws-practice` for a worksheet — until you edit the Id yourself.
+A division's format is chosen only when it is created: an existing division's source cannot be losslessly translated between formats. Use [Convert to PreTeXt](#converting-a-division-to-pretext) instead.
 
-### Edit properties
+### Unused divisions
 
-- **Title** — rewritten in the source: as a `<title>` element in PreTeXt, as the header macro's argument in LaTeX, as `title:` in Markdown frontmatter.
-- **Type** — rewritten too: `\section{...}` becomes `\worksheet{...}` in LaTeX, `division:` changes in Markdown frontmatter, the wrapper element changes in PreTeXt. Only types valid under the parent are offered — a book offers **Chapter** and **Part**, a chapter offers **Section** and the specialized divisions like **Worksheet** and **Exercises**. On the root this switches between **Article** and **Book**; existing children are untouched, so their types may need a follow-up edit. A slideshow root cannot change type.
-- **Id** — the `xml:id`. In LaTeX it is written as the `\label` immediately after the header macro; in Markdown as `id:` in the frontmatter. Renaming updates every placeholder pointing at it.
-- **Format** — only selectable while the division is new and unsaved. An existing division's source cannot be losslessly translated between formats, so after that the field is gone — use [Convert to PreTeXt](#converting-a-division-to-pretext) instead.
+A division whose ID appears in no other division's placeholders is *unused*. It still exists and is still editable, but it is not part of the document, so it is not built. Unused divisions are listed, each with any divisions it places, in a foldable **Unused divisions** section at the bottom of the table of contents. Their title bar says **not used yet**.
 
-You can also open the form by clicking a division's locked header lines in the code editor — see [Protected regions](#protected-regions).
+To put one back, copy the **Embed code** from its settings and paste it where it belongs, or use **Place in document** to add it at the end of the document.
 
-:::note[LaTeX has no `label` attribute]
-PreTeXt's separate `label` attribute has no LaTeX-style spelling. It is available on PreTeXt and Markdown divisions (`label:` in frontmatter) only.
-:::
-
-### Unplaced divisions
-
-A division whose id appears in no other division's placeholders is *unplaced*. It still exists and is still editable, but it is not part of the document, so it is not built. Unplaced divisions are listed in their own foldable section at the bottom of the Table of Contents, with two extra menu actions:
-
-- **Place in document** — add its placeholder at a sensible spot.
-- **Insert at cursor** — add its placeholder exactly where you are typing.
-
-Divisions become unplaced when you use **Remove from document**, or when you delete a placeholder by hand. This is a feature: it is how you park a section you are not ready to include.
+Divisions become unused when you use **Remove from document**, delete a placeholder by hand, or delete the division that placed them. This is a feature: it is how you park a section you are not ready to include.
 
 ## Mixing markup styles
 
@@ -106,30 +136,32 @@ You can see the result at any time with **File ▸ Display Full Source**.
 
 ## Converting a division to PreTeXt
 
-A LaTeX-style or Markdown-style division can be converted to PreTeXt XML with the **Convert to PreTeXt** button in the corner of the code editor, or **Tools ▸ Convert to PreTeXt**. A dialog shows the current source beside the converted PreTeXt; **Create PreTeXt Division** confirms.
+A LaTeX-style or Markdown-style division can be converted to PreTeXt XML with the **Convert to PreTeXt** button in the corner of the code editor, or **Tools ▸ Convert to PreTeXt**. A dialog shows the current source beside the converted PreTeXt; **Create PreTeXt copy** confirms.
 
-The division keeps its id and its place in the document, but from then on it is written in PreTeXt. Your original source is not lost: it is kept as a new, [unplaced](#unplaced-divisions) division in its original format, which you can delete once you are happy with the result.
+The division keeps its ID and its place in the document, but from then on it is written in PreTeXt. Your original source is not lost: it is kept as a new, [unused](#unused-divisions) division in its original format, which you can delete once you are happy with the result.
 
 There is no conversion in the other direction: PreTeXt cannot be turned back into LaTeX-style or Markdown-style source.
 
 ## Placeholders inside verbatim content
 
-Text that looks like a placeholder but sits inside verbatim content is treated as an example, not an include — so you can document the syntax without triggering it. The verbatim regions are:
+A placeholder written inside code is an example, not an include, so you can document the syntax. The editor leaves placeholders in these regions out of the table of contents and the explorer's panels:
 
 | Format | Ignored inside |
 |---|---|
-| PreTeXt | `<pre>`, `<c>`, `<cd>`, `<program>`, `<console>`, `<sage>`, `<latex-image>`, `<sageplot>`, `<asymptote>` |
+| PreTeXt | `<pre>`, `<c>`, `<cd>`, `<program>`, `<console>`, `<sage>`, `<latex-image>`, `<sageplot>`, `<asymptote>`, `<prefigure>` |
 | Markdown | Fenced code (backticks or tildes), inline code spans |
 | LaTeX | `verbatim` and `lstlisting` environments, `\verb\|...\|` |
 
+In PreTeXt, write such an example as escaped text — `<c>&lt;plus:image ref="graph"/&gt;</c>` — as you would any markup you want to show. A placeholder typed as markup inside one of these elements is still expanded when the document is assembled.
+
 ## Protected regions
 
-In the code editor, a division's structural lines are read-only:
+In the code editor, a division's structural lines are drawn around its source and are read-only. They are generated from the division's settings:
 
 | Format | Locked |
 |---|---|
-| PreTeXt | The opening tag and the `<title>` line after it, and the closing tag |
-| LaTeX-style | The header line — `\section{Title}\label{id}` — and the blank line below it |
-| Markdown-style | The `---` frontmatter block |
+| PreTeXt | The opening tag (with its `xml:id` and `label`) and the `<title>` line above the source, and the closing tag below it |
+| LaTeX-style | The header line above the source — `\section{Title}\label{id}`. Introductions, conclusions, appendices, and front and back matter have none |
+| Markdown-style | The `---` frontmatter block above the source, with `division:`, `id:`, and `title:` |
 
-These hold the title, type, and id, which you change from **Edit properties** instead — click any locked line to open it. Keeping the wrapper intact is what makes it safe for the editor to reassemble the document from the pool.
+Click any locked line to open the division's [settings](#division-settings), where the title, type, and ID are changed.

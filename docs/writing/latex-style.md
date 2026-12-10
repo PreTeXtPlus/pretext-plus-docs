@@ -10,7 +10,7 @@ The editor lints as you type. An unmatched `\begin`/`\end` is an error, an unsup
 
 ## Divisions
 
-A division's source begins with a header macro naming the PreTeXt division, followed optionally by a `\label`, which becomes the division's `xml:id`:
+You write only a division's body. Above it the editor shows the division's header line, locked, built from the division's settings: a macro naming the PreTeXt division, its title, and a `\label` holding its id.
 
 ```latex
 \section{Limits}\label{sec-limits}
@@ -18,23 +18,17 @@ A division's source begins with a header macro naming the PreTeXt division, foll
 Text of the section...
 ```
 
-The root division of a project uses the document macro instead:
+The macro mirrors the PreTeXt element — `\worksheet{…}` for a worksheet, `\article{…}`, `\book{…}`, or `\slideshow{…}` for the document itself — and changing the division's type, title, or id in its settings rewrites the line for you. An introduction, conclusion, appendix, or front or back matter has no header line, only its body. See [Protected regions](/editor/divisions/#protected-regions).
 
-```latex
-\article{A Short Paper}\label{document}
-\book{A Long Book}\label{document}
-\slideshow{Some Slides}\label{document}
-```
+Inside a body, the same macros start a subdivision that stays part of this division:
 
-Supported division macros:
-
-- the LaTeX sectioning commands: `\part` · `\chapter` · `\section` · `\subsection` · `\subsubsection`
+- the LaTeX sectioning commands: `\part` · `\chapter` · `\section` · `\subsection` · `\subsubsection` · `\subparagraph`
 - PreTeXt's own divisions: `\worksheet` · `\handout` · `\exercises` · `\solutions` · `\readingquestions` · `\glossary` · `\paragraphs` · `\preface` · `\biography` · `\dedication`
 
-The header macro name mirrors the PreTeXt element, so a division whose **Type** is set to `worksheet` in the Table of Contents is written `\worksheet{...}`. Changing the type from the Table of Contents rewrites the header for you. The header line (and the blank line below it) is locked in the editor — see [Protected regions](/editor/divisions/#protected-regions).
+`\subparagraph` and `\paragraphs` both make a `<paragraphs>`. To make a subdivision you can open, move, and reuse on its own, add it from the [Table of contents](/editor/divisions/#adding-a-division) instead.
 
 :::tip[Don't write `\documentclass` or `\begin{document}`]
-They are recognized (so lint stays quiet on pasted source) but they are not how a PreTeXt.Plus division is structured. The division header macro is.
+They are recognized (so lint stays quiet on pasted source) but they are not how a PreTeXt.Plus division is structured.
 :::
 
 ## Mathematics
@@ -119,7 +113,7 @@ Environments marked **statement** below have their body wrapped in a `<statement
 
 An alias behaves exactly like its canonical name; `\begin{thm}` and `\begin{theorem}` produce the same `<theorem>`. Completions only offer the canonical spelling.
 
-In a [slideshow](/writing/slideshows/), slides are written with Beamer's `frame` environment.
+In a [slideshow](/writing/slideshows/), slides are written with Beamer's `frame` environment, and Beamer's `block` and `alertblock` become an `<assemblage>` titled by their argument: `\begin{block}{Key idea}`.
 
 ## Lists
 
@@ -160,7 +154,7 @@ Images can be placed with `\includegraphics`, which converts to `<image>` with a
 \includegraphics{diagram.png}
 ```
 
-For images **uploaded to the project**, use the asset include instead — see [Includes and assets](#includes-and-assets) below.
+For images **uploaded to the project**, use the image include instead — see [Includes and assets](#includes-and-assets) below.
 
 ## Verbatim and code
 
@@ -232,13 +226,13 @@ The `exam` document class list environments are supported:
 
 ### Document information
 
-`\title`, `\author`, `\date`, `\maketitle`, `\tableofcontents`, `\documentclass`, and `\usepackage` are accepted so that pasted source lints cleanly, but a division's title comes from its header macro. `\email`, `\keywords`, and `\subjclass` are treated as document metadata and produce nothing visible.
+`\title`, `\subtitle`, `\author`, `\date`, `\maketitle`, `\tableofcontents`, `\documentclass`, and `\usepackage` are accepted so that pasted source lints cleanly, but a division's title comes from its settings. `\email`, `\address`, `\keywords`, and `\subjclass` are treated as document metadata and produce nothing visible. Beamer's `\institute`, `\inst`, `\titlegraphic`, and `\titlepage` are recognized too; a frame holding only `\titlepage` or `\tableofcontents` is left out, and a `\note{…}` is kept only as a comment in the converted source.
 
 ### Presentational macros
 
-`\textbf` becomes `<alert>` and `\textit` becomes `<em>`; `\textrm`, `\textsf`, `\texttt`, `\textsl`, `\underline`, and `\textcolor` also become `<em>`. Spacing and layout commands — `\vspace`, `\hspace`, `\phantom`, `\mbox`, `\makebox`, `\centering`, `\noindent` — and font-switching commands such as `\bfseries`, `\itshape`, `\Large`, and `\small` are accepted so that pasted LaTeX lints cleanly, but PreTeXt has no equivalent for most of them, so they are dropped or mapped to the nearest semantic element. Size switches can take their text with them, so check the result with **File ▸ Display Full Source**.
+`\textbf` becomes `<alert>` and `\textit` becomes `<em>`; `\textrm`, `\textsf`, `\texttt`, `\textsl`, `\underline`, and `\textcolor` also become `<em>`. Spacing and layout commands — `\vspace`, `\hspace`, `\phantom`, `\mbox`, `\makebox`, `\centering`, `\noindent` — and font-switching commands such as `\bfseries`, `\itshape`, `\Large`, and `\small` are accepted so that pasted LaTeX lints cleanly, but PreTeXt has no equivalent for most of them, so they are dropped, keeping the text they apply to. `\makebox` and `\phantom` are the exceptions: their text is dropped too, so check the result with **File ▸ Display Full Source**.
 
-Prefer the semantic macros above. The editor flags presentational macros and offers semantic replacements; **File ▸ Clean up LaTeX…** reviews them all at once. See [Cleaning up LaTeX](/editor/writing-tools/#cleaning-up-latex).
+Prefer the semantic macros above. The editor flags presentational macros and offers semantic replacements; **File ▸ Clean Up LaTeX…** reviews them all at once. See [Cleaning up LaTeX](/editor/writing-tools/#cleaning-up-latex).
 
 ## Includes and assets
 
@@ -262,7 +256,13 @@ The optional argument is a comma-separated attribute list, copied onto whatever 
 
 The first produces `<plus:image ref="fig-tangent" width="50%"/>`; the second marks the included section as instructor material for [versions](/building/build-settings/#versions-student-and-instructor-editions). A bare key with no value becomes `key="yes"`.
 
-Recognized types are the PreTeXt division names (`part`, `chapter`, `section`, `subsection`, `subsubsection`, `frontmatter`, `backmatter`, `appendix`, `preface`, `glossary`, `index`, `bibliography`, `references`, `exercises`, `solutions`, `worksheet`, `handout`, `reading-questions`, `paragraphs`, `introduction`, `conclusion`, `biography`, `dedication`), `snippet`, and the includable assets (`image`, `video`, `audio`, `interactive`, `program`, `listing`, `doenet`, `webwork`, `sageplot`, `asymptote`, `latex-image`).
+Exercises are placed the same way, with `\plus{exercise}{ex-derivative}`; a Doenet activity can also be placed as a `project`, `activity`, `exploration`, or `investigation`. See [Images](/editor/assets/), [Snippets](/editor/snippets/), and [Exercises](/editor/exercises/) for what each kind accepts.
+
+The type can be any PreTeXt division name (`chapter`, `section`, `worksheet`, `appendix`, ...) or the kind of item being placed (`image`, `snippet`, `exercise`, ...).
+
+:::note[Harmless include warnings]
+The editor currently warns that `snippet`, `exercise`, and the other exercise kinds are not recognized include types. They convert correctly; the warning can be ignored.
+:::
 
 ## Custom macros
 
@@ -280,7 +280,7 @@ Anything outside the tables above. In particular:
 
 - Arbitrary packages and their macros. `\usepackage` is parsed but does nothing.
 - Presentation-level control over spacing, page breaks, and floats — PreTeXt decides layout per output format.
-- TikZ and other picture environments written inline. Generated diagrams are handled as [assets](/editor/assets/#authored-diagrams).
+- TikZ and other picture environments written inline. Make the diagram an [image](/editor/assets/#authored-diagrams) and place it with `\plus{image}{…}`.
 - Text-mode macros not listed above; these are flagged as informational so you can spot them and rewrite semantically.
 
-If something you need is missing, tell us with **Help & Feedback ▸ Support / Feedback** or at [feedback@pretext.plus](mailto:feedback@pretext.plus) — the supported set is expanding.
+If something you need is missing, tell us with **Help ▸ Support / Feedback** or at [feedback@pretext.plus](mailto:feedback@pretext.plus) — the supported set is expanding.
