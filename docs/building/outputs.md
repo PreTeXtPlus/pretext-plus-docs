@@ -19,14 +19,14 @@ Open **+ Add an output** and choose:
 | Format | Produces | You get |
 |---|---|---|
 | **Website** | A browsable HTML site | Preview it, and download the whole site as a zip |
-| **SCORM package (for an LMS)** | A SCORM zip | A file to upload to your LMS |
+| **Course package for an LMS (SCORM)** | A SCORM zip | A file to upload to your LMS |
 | **PDF** | A PDF via LaTeX | Open or download |
 | **EPUB** | An EPUB | Download |
 | **Kindle** | A Kindle-compatible EPUB | Download |
 | **Braille** | A BRF/text braille file | Download |
+| **Slides (web)** | A reveal.js HTML slide deck | Open or download |
+| **Slides (PDF)** | A Beamer PDF | Open or download |
 | **LaTeX source** | The generated `.tex` | Download |
-| **Slides (reveal.js)** | An HTML slide deck | Open or download |
-| **Slides (Beamer PDF)** | A Beamer PDF | Open or download |
 
 A [slideshow](/writing/slideshows/) builds only to the two slide formats, and a manuscript to everything else.
 
@@ -41,13 +41,13 @@ Several outputs may share a format — a student and an instructor website, for 
 | Free account | 3 |
 | Subscription | 12 |
 
-The limit follows the **owner's** plan. A collaborator on someone else's project cannot lift it by subscribing themselves.
+The heading shows how many you have used, as in **Outputs (1 of 3)**. The limit follows the **owner's** plan. A collaborator on someone else's project cannot lift it by subscribing themselves.
 
 ## Building
 
 Click **Build** (or **Rebuild**) on an output's row. The build runs on the PreTeXt.Plus build server using the official PreTeXt toolchain, and the row updates live as it progresses — no page refresh needed.
 
-When several outputs need building, one button does it all: **Build all** builds every output that has never been built, and **Rebuild outdated** rebuilds every output that is out of date. This button is a subscriber feature.
+When several outputs need building, one button does it all: **Build all** builds every output that has never been built, and **Rebuild changed outputs** rebuilds every output that is out of date. This button is offered when the project's owner subscribes.
 
 ### Build limits
 
@@ -74,9 +74,9 @@ Each row shows one state, describing the most recent *attempt*:
 | **Failed** | The most recent attempt failed |
 | **Canceled** | You stopped the most recent attempt |
 
-**Failed** and **Canceled** describe the last *attempt*, not what readers see. If a rebuild fails over an output that already had a good build, readers keep getting that good build and the row says so explicitly: *"Readers see the build from 2 hours ago — the most recent build failed."* This is deliberate: a broken rebuild never takes down a published document.
+**Failed** and **Canceled** describe the last *attempt*, not what readers see. If a rebuild fails over an output that already had a good build, readers keep getting that good build and the row says so explicitly: *Readers see the build from 2 hours ago*, then *The most recent build failed*. This is deliberate: a broken rebuild never takes down a published document.
 
-Editing your source marks every built output **Out of date**. Editing only the project's *title*, or its [build settings](/building/build-settings/), does not — settings take effect on the next build.
+Editing your source marks every built output **Out of date**. That includes the project's title, its preamble, and the project's [build settings](/building/build-settings/). An output's own build settings, and your account defaults, do not — they take effect on the next build.
 
 ### Builds that report errors
 
@@ -94,9 +94,11 @@ Click **⋯** on any row to open its drawer.
 
 **Public link.** Publish or unpublish, and copy the URL. See [Publishing](/building/publishing/).
 
-**Build log.** The build server's output for the most recent attempt — the first place to look when a build fails.
+**Items that can't be saved.** Occasionally something in the editor cannot be saved to the project — usually two items sharing one ID — and so is missing from builds, copies, and downloads. The drawer (and the project page) lists each one; open it in the editor and correct it, usually by giving it a unique ID.
 
-**History.** Recent attempts, newest first, each with its status — **Live**, **Superseded**, **Failed**, **Canceled**, **Queued**, **Building**, or, for builds that reported errors, **Not live · errors**, **Live · errors**, and **Superseded · errors** — a link to preview, open, or download that build, and a link to its full log.
+**Build log.** The build server's output for the most recent attempt — the first place to look when a build fails. If a build could not be started at all, the log says why.
+
+**History.** Recent attempts, newest first, each with its status — **Live**, **Older build**, **Failed**, **Canceled**, **Queued**, **Building**, or, for builds that reported errors, **Not published · errors**, **Live · errors**, and **Older build · errors** — a link to preview, open, or download that build, and a link to its full log.
 
 **Settings.** Rename the output, open its own [build settings](/building/build-settings/), or remove it.
 
@@ -104,7 +106,7 @@ Click **⋯** on any row to open its drawer.
 
 An output's **name** is yours to change freely. Its **slug** — the short identifier in the public URL and in `project.ptx` — is derived from the name when the output is created and then left alone forever.
 
-That means renaming "Website" to "Course site" changes what you see on the project page but not the link you may already have handed to students. The drawer tells you the slug so you always know what the link is.
+That means renaming "Website" to "Course site" changes what you see on the project page but not the link you may already have handed to students. The drawer reminds you: *Renaming won't change the public link, so links you've shared keep working.*
 
 ## Removing an output
 

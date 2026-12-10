@@ -36,9 +36,12 @@ Where each kind of fact lives in `pretext-plus` (paths relative to its root):
 | Editor menus and labels | `packages/web-editor/src/components/{TopBar,CodeEditorMenu,documentActionMenuEntries,editorCommands}.tsx`; `app/javascript/controllers/react/{editor,helpEntries,accountEntries}.js(x)` |
 | Project explorer, division menus | `components/ProjectExplorer.tsx`, `components/toc/*.tsx` (`ArticleToc.tsx` holds the ⋮ menu items) |
 | Division types and nesting rules | `components/toc/types.ts` |
-| Locked lines | `components/lockedRegion.ts` |
-| Preview | `components/{LivePreview,wasmPreview,previewSync}.ts(x)` |
-| Assets and snippets | `components/{Asset,Snippet}*Modal.tsx`, `components/toc/{AssetList,SnippetList}.tsx`, `src/sectionUtils.ts` (placeholder syntax, assembly), `src/assetTransforms.ts` |
+| Locked lines | A division stores only its body; the locked lines are drawn from its record: `divisionHeaderParts` in `src/sectionUtils.ts`, `virtualWrapper` in `components/{Editors,CodeEditor}.tsx` |
+| Editor tabs, settings drawers, creation forms | `components/{EditorTabs,Editors}.tsx`, `components/settings/*`, `components/create/*`, `src/duplicate.ts` |
+| Preview | `components/{LivePreview,wasmPreview,previewSync,previewRenderer}.ts(x)` |
+| Assets and snippets | `components/create/New{Asset,Snippet}Form.tsx`, `components/settings/{Asset,Snippet}Settings.tsx`, `components/toc/{AssetList,SnippetList}.tsx`, `components/GeneratedAssetPreview.tsx`, `src/generators/*`, `src/sectionUtils.ts` (placeholder syntax, `instance`, assembly), `src/assetTransforms.ts` |
+| Exercises and Doenet activities | `components/toc/ExerciseList.tsx`, `components/create/NewExerciseForm.tsx`, `components/settings/ExerciseSettings.tsx`, `src/exerciseDesigner/*`, `src/doenet/*`, `components/DoenetEditorPane.tsx` |
+| Interactives (Insert menu, pasted links) | `components/editorConfigs/{snippets,interactiveDiagnostics}.ts`, `src/{mediaUrls,pasteConvert}.ts` |
 | Spell check, typing and paste conversion | `components/editorConfigs/spellcheck/*`, `components/editorConfigs/*AutoConvert.ts`, `src/pasteConvert.ts` |
 | Quotas and permissions | `app/models/{user,project,ability}.rb`; rate limits in `app/controllers/builds_controller.rb` |
 | New-project dialog and starter documents | `app/views/projects/new.html.erb`, `app/default_docs/*` |
@@ -58,9 +61,12 @@ Grep the views and components for the exact UI strings the docs quote. Use the l
 
 The Writing pages are detailed specifications, so check them by running the converters rather than reading tables. Skip this step when no `@pretextbook/*` version changed in step 1 and you are not editing the Writing pages.
 
-1. In `../pretext-tools`, confirm the working tree matches the pinned versions — e.g. `git diff --stat "@pretextbook/latex-pretext@<ver>" HEAD -- packages/latex-pretext/src` prints nothing — and that `node_modules` has the pinned transitive versions (notably `@pretextbook/unified-latex-to-pretext`).
-2. Run `node scripts/probe-latex.mjs` and `node scripts/probe-markdown.mjs` (in this skill's folder). They run the TypeScript sources directly through `jiti`; set `PRETEXT_TOOLS` if pretext-tools is not a sibling of this repo. Add samples for any new claim.
-3. Document only what converts correctly. Collect anything broken for the report to the team, rather than documenting it as behavior.
+1. Find the versions the **editor** resolves: the web-editor workspace can pin its own copies (`packages/web-editor/node_modules/@pretextbook/*` in `package-lock.json`), and those win over the root's.
+2. Get those versions in one of two ways:
+   - **Published packages (simplest).** In a scratch folder: `npm install @pretextbook/latex-pretext@<ver> @pretextbook/unified-latex-to-pretext@<ver> @pretextbook/remark-pretext@<ver>`, then set `PRETEXT_CONVERTERS` to that folder. Use this whenever `../pretext-tools` is on another branch, since you must not switch it.
+   - **pretext-tools sources.** Confirm the working tree matches the pinned versions — e.g. `git diff --stat "@pretextbook/latex-pretext@<ver>" HEAD -- packages/latex-pretext/src` prints nothing — and that `node_modules` has the pinned transitive versions (notably `@pretextbook/unified-latex-to-pretext`). Set `PRETEXT_TOOLS` if pretext-tools is not a sibling of this repo.
+3. Run `node scripts/probe-latex.mjs` and `node scripts/probe-markdown.mjs` (in this skill's folder). Add samples for any new claim. The editor's LaTeX lint is `pretextLatexLanguage.getDiagnostics(text)` from `@pretextbook/latex-style-pretext`, which ships TypeScript: load it through `jiti`.
+4. Document only what converts correctly. Collect anything broken for the report to the team, rather than documenting it as behavior.
 
 Windows notes: import `jiti` through a `file://` URL, and write probe scripts with a file-writing tool rather than a shell heredoc, which mangles backslashes.
 
@@ -80,16 +86,16 @@ Style:
 
 - Concise and user-facing. The team trims instructions it considers unnecessary (see commit 3c13f98), so explain what readers need and skip internals such as CRDTs, background jobs, and database details.
 - Exact UI labels in bold; menu paths as **File ▸ Import…**; keys as `Ctrl`/`Cmd`+`S`. Mac equivalents differ for some shortcuts (Go to Line is `Ctrl`+`G` everywhere), so check `editorCommands.ts` before claiming one.
-- Terminology: **Projects Dashboard** is the project list; the **project page** is one project; the **project explorer** is the left rail with Table of Contents / Snippets / Assets / Find in Project. **⋮** opens explorer menus, **⋯** opens an output's drawer.
+- Terminology: **Projects Dashboard** is the project list; the **project page** is one project; the **project explorer** is the left rail with **Table of contents** / **Snippets** / **Exercises** / **Images** / **Find in project**. The UI says *image* where the code says *asset*, and a division nothing places is **unused**. An open item's settings are in the **settings drawer** under the editor's title bar (gear button); **⋯** opens an output's drawer on the project page.
 - Tables for syntax that differs across the three markup styles.
 - Roadmap: move shipped items to "Recently shipped", but never invent plans. List any roadmap wording you changed for the team to confirm.
-- Keep headings (anchors) stable where you can. When you rename or move a page, grep `docs/` and the footer in `docusaurus.config.ts` for links to it.
+- Keep headings (anchors) stable where you can. Do not use `{#custom-id}` after a heading: this site compiles pages as MDX, which reads the braces as JavaScript and fails the build. When you rename or move a page, grep `docs/` and the footer in `docusaurus.config.ts` for links to it.
 - Update `_category_.json` descriptions when a section gains pages.
 
 ## 5. Check and finish
 
 - `npm run build` must pass — `onBrokenLinks` is `throw`, and broken anchors print warnings.
-- Grep `docs/` for terms from UI that no longer exists, and add new ones here. So far: `Contents panel|source menu|Give feedback|visual editor|Quick preview|zip download|brandlogo|Import LaTeX|20 MB|Save and manage project` (the roadmap's "Visual (WYSIWYG) editing" item is intentional).
+- Grep `docs/` for terms from UI that no longer exists, and add new ones here. So far: `Contents panel|source menu|Give feedback|visual editor|Quick preview|zip download|brandlogo|Import LaTeX|20 MB|Save and manage project|Table of Contents|asset manager|snippet manager|Edit properties|⋮|Find in Project|Manage asset|Manage snippet|Make copy\b|Rebuild outdated|Help & Feedback|Sign out|Image Macros|LaTeX Macros|Other Elements|Slides \(reveal\.js\)|\(Beamer PDF\)|SCORM package|Request a Demo|Add to Project|External URL` (the roadmap's "Visual (WYSIWYG) editing" item is intentional).
 - Update `last-sync.txt`: the new `origin/main` commit, the date, and the converter versions.
 - Report to the user: pages changed or added; claims that were already wrong at the baseline; app and converter bugs found; roadmap edits needing confirmation.
 
@@ -97,6 +103,6 @@ Style:
 
 If these are fixed, the docs can say more:
 
-- LaTeX-style: `\paragraph` becomes a TODO (`\subparagraph` and `\paragraphs` work); `\references` and `\bibliography` headers lose their title; the `list` environment mangles its content; size switches (`{\large …}`) and `\makebox` drop their text; `\textsc` is unconverted; `\newcommand` in a division body leaves a TODO marker; `\hyperref[id]{text}` becomes `<url href="#id">` rather than a cross-reference; the linter warns on `\plus{snippet}{…}` although it converts correctly.
-- Markdown-style: no GFM, so tables and strikethrough pass through as text; `![img](…)`, `<!-- comments -->`, `---` rules, and hard line breaks become TODOs; headings ignore `{#id}`.
-- App: **File ▸ Clean up LaTeX…** appears in every format, though only LaTeX-style divisions have anything to clean.
+- LaTeX-style: `\paragraph` becomes a TODO (`\subparagraph` and `\paragraphs` work); `\references` and `\bibliography` headers lose their title (the app rebuilds `\appendix` itself, see `LATEX_HEADERLESS_TYPES`); the `list` environment drops its first word; `\makebox` and `\phantom` drop their text (size switches now keep it); `\textsc` is unconverted; `\newcommand` in a division body leaves a TODO marker; `\hyperref[id]{text}` becomes `<url href="#id">` rather than a cross-reference; an inline `tikzpicture` becomes a `<latex-image>` without its `\begin{tikzpicture}`, so it would not build; `\includegraphics[width=0.5\textwidth]` passes the LaTeX width through; the linter warns on `\plus{snippet}`, `\plus{exercise}` and the other exercise kinds although they convert correctly (the docs carry a note saying so — remove it once fixed).
+- Markdown-style: only the table extension of GFM, so strikethrough passes through as text; `![img](…)`, `---` rules, and hard line breaks become TODOs in a division (the importer, not the converter, turns an image on its own line into an asset).
+- App: the project page still says legacy quick-preview links "will stop working after November 1, 2026", but nothing enforces it (the docs no longer give a date). **Make a copy** is shown to collaborators on Private projects but refused. Placeholders inside PreTeXt verbatim elements are ignored by the editor's lists but still expanded at build (the docs say to write examples as escaped text). The Convert to PreTeXt dialog says the current division "will remain unchanged", though it is converted in place.
